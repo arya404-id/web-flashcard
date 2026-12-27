@@ -114,6 +114,7 @@ function renderCards(cards) {
 // ── Difficulty Badge Helper ─────────────────────────────────────────
 function getDifficultyBadge(difficulty) {
     const map = {
+        ready:  { label: '✅ Siap Tes', cls: 'diff-ready' },
         easy:   { label: '😊 Mudah', cls: 'diff-easy' },
         medium: { label: '🤔 Sedang', cls: 'diff-medium' },
         hard:   { label: '😣 Sulit', cls: 'diff-hard' },

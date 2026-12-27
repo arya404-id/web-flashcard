@@ -12,6 +12,8 @@ let reviewCards = [];
 let currentIndex = 0;
 let totalCards = 0;
 let reviewMode = null; // 'practice' | 'test'
+let markedReadyCount = 0;
+let isMarkingReady = false;
 
 async function initReview() {
     const usernameEl = document.getElementById('nav-username');
@@ -73,10 +75,8 @@ async function startPracticeMode(quota) {
     loadingEl.style.display = 'block';
 
     try {
-        // Mode Latihan: ambil kartu via /api/review/session (TERSINKRONISASI dengan SRS)
-        // Menggunakan algoritma prioritas yang sama: baru → jatuh tempo → terdekat
-        // TETAPI tidak ada panggilan API tulis apapun — murni read-only
-        const res = await apiFetch(`/review/session?limit=${quota}`);
+        // Mode Latihan: ambil gabungan kartu BARU & SULIT dari /api/review/practice
+        const res = await apiFetch(`/review/practice?limit=${quota}`);
         if (!res.ok) {
             showToast('Gagal memuat kartu', 'error');
             return;
@@ -85,9 +85,13 @@ async function startPracticeMode(quota) {
         const data = await res.json();
         reviewCards = data.cards;
         totalCards = reviewCards.length;
+        markedReadyCount = 0;
 
-        // Update info badges
-        document.getElementById('info-due').textContent = data.total_due;
+        // Update info badges (untuk Mode Latihan: Sulit & Baru)
+        const dueBadge = document.getElementById('info-due-badge');
+        if (dueBadge) {
+            dueBadge.innerHTML = `😣 Sulit: <strong id="info-due">${data.total_hard}</strong>`;
+        }
         document.getElementById('info-new').textContent = data.total_new;
 
         loadingEl.style.display = 'none';
@@ -95,13 +99,13 @@ async function startPracticeMode(quota) {
         if (totalCards === 0) {
             completeEl.style.display = 'block';
             document.getElementById('complete-message').textContent =
-                'Tidak ada kartu. Tambahkan kartu baru di Dashboard!';
+                'Tidak ada kartu Baru atau Sulit untuk dilatih. Tambah kartu baru atau lanjut ke Mode Tes!';
             return;
         }
 
         // Setup UI untuk mode latihan
         sessionInfo.style.display = 'block';
-        document.getElementById('session-title').textContent = '📖 Mode Latihan';
+        document.getElementById('session-title').textContent = '📖 Mode Latihan (Baru & Sulit)';
 
         // Tampilkan practice buttons, sembunyikan rating buttons & test shortcuts
         document.getElementById('shortcuts-hint').style.display = 'none';
@@ -138,8 +142,11 @@ async function startTestMode(quota) {
         reviewCards = data.cards;
         totalCards = reviewCards.length;
 
-        // Update info badges
-        document.getElementById('info-due').textContent = data.total_due;
+        // Update info badges (Mode Tes: Jatuh tempo & Baru)
+        const dueBadge = document.getElementById('info-due-badge');
+        if (dueBadge) {
+            dueBadge.innerHTML = `⏰ Jatuh tempo: <strong id="info-due">${data.total_due}</strong>`;
+        }
         document.getElementById('info-new').textContent = data.total_new;
 
         loadingEl.style.display = 'none';
@@ -492,18 +499,55 @@ async function deleteCurrentCard() {
     }
 }
 
-function removeCardFromSession() {
-    // Hanya keluarkan dari sesi putaran saat ini, jangan hapus di database
-    reviewCards.splice(currentIndex, 1);
-    totalCards--;
-    
-    if (totalCards === 0) {
-        showComplete();
-    } else {
-        // Adjust index if we removed the last card
-        if (currentIndex >= totalCards) {
-            currentIndex = 0;
+async function removeCardFromSession() {
+    if (isMarkingReady) return;
+    const card = reviewCards[currentIndex];
+    if (!card) return;
+
+    isMarkingReady = true;
+    const scene = document.querySelector('.flashcard-scene');
+
+    try {
+        const res = await apiFetch('/review/practice/ready', {
+            method: 'POST',
+            body: JSON.stringify({ card_id: card.id }),
+        });
+
+        if (!res.ok) {
+            const data = await res.json();
+            showToast(data.detail || 'Gagal menandai kartu siap tes', 'error');
+            return;
         }
-        showCard();
+
+        markedReadyCount++;
+
+        // Animasi kartu geser ke kanan dengan glow hijau
+        if (scene) {
+            scene.classList.add('is-ready-exit');
+            await new Promise(resolve => setTimeout(resolve, 330));
+            scene.classList.remove('is-ready-exit');
+        }
+
+        // Keluarkan dari sesi putaran latihan saat ini
+        reviewCards.splice(currentIndex, 1);
+        totalCards--;
+
+        if (totalCards === 0) {
+            document.getElementById('review-content').style.display = 'none';
+            const completeEl = document.getElementById('review-complete');
+            completeEl.style.display = 'block';
+            document.getElementById('complete-message').textContent =
+                'Semua kartu Baru & Sulit sudah ditandai Siap Tes! Lanjut ke Mode Tes yuk. 🎉';
+            document.getElementById('complete-count').textContent = markedReadyCount;
+        } else {
+            if (currentIndex >= totalCards) {
+                currentIndex = 0;
+            }
+            showCard();
+        }
+    } catch (err) {
+        showToast('Koneksi gagal', 'error');
+    } finally {
+        isMarkingReady = false;
     }
 }

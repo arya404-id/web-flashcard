@@ -108,7 +108,17 @@ class ReviewCardResponse(BaseModel):
         from_attributes = True
 
 
+class PracticeReadyRequest(BaseModel):
+    card_id: int
+
+
 class ReviewSessionResponse(BaseModel):
     cards: list[ReviewCardResponse]
     total_due: int
     total_new: int
+
+
+class PracticeSessionResponse(BaseModel):
+    cards: list[ReviewCardResponse]
+    total_new: int
+    total_hard: int

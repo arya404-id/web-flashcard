@@ -15,9 +15,12 @@ ACCESS_TOKEN_EXPIRE = timedelta(hours=24)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'flashcard.db')}")
 
-# Perbaikan untuk URL postgres:// dari cloud providers (SQLAlchemy butuh postgresql://)
+# Perbaikan untuk URL postgres:// atau postgresql:// dari cloud providers
+# Gunakan driver psycopg2 secara eksplisit agar tidak mencari psycopg v3
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL and DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 # ── Spaced Repetition ────────────────────────────────────────────────
 # Interval (hari) untuk setiap Leitner box

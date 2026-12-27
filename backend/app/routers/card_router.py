@@ -28,7 +28,7 @@ def list_cards(
 ):
     """
     List kartu milik user.
-    Filter opsional: ?search=keyword&difficulty=new|easy|medium|hard
+    Filter opsional: ?search=keyword&difficulty=new|ready|easy|medium|hard
     """
     query = db.query(Card).filter(Card.user_id == user.id)
 
@@ -42,7 +42,7 @@ def list_cards(
         if difficulty == "new":
             # Kartu baru: belum pernah di-review (difficulty masih NULL)
             query = query.filter(Card.difficulty.is_(None))
-        elif difficulty in ("easy", "medium", "hard"):
+        elif difficulty in ("ready", "easy", "medium", "hard"):
             query = query.filter(Card.difficulty == difficulty)
         # Abaikan nilai yang tidak valid — tampilkan semua
 

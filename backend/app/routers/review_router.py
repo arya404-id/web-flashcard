@@ -6,10 +6,13 @@ import random
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func, case, literal
+from sqlalchemy import func, case, literal, or_
 from app.database import get_db
 from app.models import User, Card, ReviewLog
-from app.schemas import ReviewAnswer, ReviewSessionResponse, ReviewCardResponse
+from app.schemas import (
+    ReviewAnswer, ReviewSessionResponse, ReviewCardResponse,
+    PracticeReadyRequest, PracticeSessionResponse,
+)
 from app.dependencies import get_current_user
 from app.config import BOX_INTERVALS, DAILY_NEW_CARD_LIMIT
 
@@ -117,6 +120,74 @@ def get_review_session(
         total_due=total_due or 0,
         total_new=total_new or 0,
     )
+
+
+@router.get("/practice", response_model=PracticeSessionResponse)
+def get_practice_session(
+    limit: int = Query(default=DAILY_NEW_CARD_LIMIT, ge=1, le=200),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Ambil kartu untuk Mode Latihan:
+    gabungan kartu BARU (difficulty NULL) dan kartu SULIT (difficulty == 'hard').
+    Hasil diacak agar urutan tidak mudah ditebak.
+    """
+    cards = (
+        db.query(Card)
+        .filter(
+            Card.user_id == user.id,
+            or_(Card.difficulty.is_(None), Card.difficulty == "hard"),
+        )
+        .order_by(Card.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+
+    total_new = (
+        db.query(func.count(Card.id))
+        .filter(Card.user_id == user.id, Card.difficulty.is_(None))
+        .scalar()
+    )
+    total_hard = (
+        db.query(func.count(Card.id))
+        .filter(Card.user_id == user.id, Card.difficulty == "hard")
+        .scalar()
+    )
+
+    random.shuffle(cards)
+
+    return PracticeSessionResponse(
+        cards=[ReviewCardResponse.model_validate(c) for c in cards],
+        total_new=total_new or 0,
+        total_hard=total_hard or 0,
+    )
+
+
+@router.post("/practice/ready")
+def mark_card_ready_for_test(
+    body: PracticeReadyRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Tandai kartu di Mode Latihan sebagai 'Hafal / Siap Tes'.
+    Kartu langsung masuk antrian Mode Tes hari ini tanpa menambah ReviewLog
+    dan tanpa mengubah box_level.
+    """
+    card = db.query(Card).filter(Card.id == body.card_id, Card.user_id == user.id).first()
+    if not card:
+        raise HTTPException(status_code=404, detail="Kartu tidak ditemukan")
+
+    card.difficulty = "ready"
+    card.next_review = datetime.now(timezone.utc)
+    db.commit()
+
+    return {
+        "card_id": card.id,
+        "difficulty": card.difficulty,
+        "next_review": card.next_review.isoformat(),
+    }
 
 
 @router.post("/answer")

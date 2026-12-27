@@ -949,9 +949,32 @@ body {
 }
 
 .diff-new     { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+.diff-ready   { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
 .diff-easy    { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
 .diff-medium  { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
 .diff-hard    { background: rgba(239, 68, 68, 0.15);  color: #fca5a5; }
+
+/* ── Ready Exit Animation (Mode Latihan) ────────────────────────── */
+.flashcard-scene.is-ready-exit {
+    animation: cardReadyExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    pointer-events: none;
+}
+
+.flashcard-scene.is-ready-exit .flashcard-face {
+    box-shadow: 0 0 32px rgba(16, 185, 129, 0.55), 0 12px 32px rgba(0, 0, 0, 0.35);
+    border-color: rgba(16, 185, 129, 0.8);
+}
+
+@keyframes cardReadyExit {
+    0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(120px) rotate(6deg) scale(0.95);
+    }
+}
 
 /* ── Practice Mode Nav Buttons ──────────────────────────────────── */
 .practice-nav {
