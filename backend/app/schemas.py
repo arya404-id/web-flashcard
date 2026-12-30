@@ -41,9 +41,21 @@ class AdminUserItem(BaseModel):
     email: str
     created_at: datetime
     card_count: int
+    active_seconds: int = 0
+    last_active_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+
+class AdminCreateUserRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50, pattern=r"^[a-zA-Z0-9_]+$")
+    email: EmailStr
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class HeartbeatRequest(BaseModel):
+    seconds: int = Field(..., ge=1, le=120)
 
 
 class ProfileUpdateRequest(BaseModel):

@@ -111,3 +111,87 @@ function redirectIfLoggedIn() {
         window.location.href = '/dashboard.html';
     }
 }
+
+// ── Real Active Time Tracker ────────────────────────────────────────
+// Hanya menghitung detik saat:
+// 1. Tab sedang terbuka & terlihat (document.visibilityState === 'visible')
+// 2. Jendela browser sedang fokus (document.hasFocus())
+// 3. Ada interaksi user dalam 60 detik terakhir (tidak ditinggal idle)
+(function initActiveTimeTracker() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const IDLE_LIMIT_MS = 60 * 1000;
+    const FLUSH_INTERVAL_MS = 15 * 1000;
+
+    let lastInteraction = Date.now();
+    let pendingSeconds = 0;
+
+    const markActive = () => {
+        lastInteraction = Date.now();
+    };
+
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach((evt) => {
+        window.addEventListener(evt, markActive, { passive: true });
+    });
+
+    function isTrulyActive() {
+        return (
+            document.visibilityState === 'visible' &&
+            document.hasFocus() &&
+            Date.now() - lastInteraction < IDLE_LIMIT_MS
+        );
+    }
+
+    async function flushHeartbeat(useKeepalive = false) {
+        const currentToken = localStorage.getItem('token');
+        if (!currentToken || pendingSeconds <= 0) return;
+
+        const secondsToSend = Math.min(120, Math.round(pendingSeconds));
+        pendingSeconds = 0;
+
+        try {
+            const res = await fetch(`${API_BASE}/users/heartbeat`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${currentToken}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ seconds: secondsToSend }),
+                keepalive: useKeepalive,
+            });
+            if (!res.ok) {
+                pendingSeconds += secondsToSend;
+            }
+        } catch {
+            pendingSeconds += secondsToSend;
+        }
+    }
+
+    // Hitung 1 detik setiap interval hanya jika benar-benar aktif
+    setInterval(() => {
+        if (isTrulyActive()) {
+            pendingSeconds += 1;
+        }
+    }, 1000);
+
+    // Kirim ke server tiap 15 detik
+    setInterval(() => {
+        if (pendingSeconds > 0) {
+            flushHeartbeat(false);
+        }
+    }, FLUSH_INTERVAL_MS);
+
+    // Kirim sisa detik saat pindah tab / menutup halaman
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            flushHeartbeat(true);
+        } else {
+            markActive();
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        flushHeartbeat(true);
+    });
+})();

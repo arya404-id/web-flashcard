@@ -6,7 +6,7 @@
     <title>Admin Panel — FlashMaster</title>
     <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'light' ? 'light' : 'dark');</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/style.css?v=3">
+    <link rel="stylesheet" href="/css/style.css?v=5">
     <script>
         tailwind.config = {
             theme: {
@@ -44,18 +44,34 @@
     <!-- ══ Main Content ═════════════════════════════════════════ -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 page-enter">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Daftar Pengguna</h2>
+            <div>
+                <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Daftar Pengguna</h2>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">
+                    Waktu aktif hanya dihitung saat tab dibuka, fokus, dan ada interaksi (tidak ditinggal idle).
+                </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button id="btn-refresh-users" class="btn-ghost" style="font-size: 0.85rem; padding: 0.55rem 1rem;">
+                    Muat Ulang
+                </button>
+                <button id="btn-add-user" class="btn-primary" style="font-size: 0.85rem; padding: 0.6rem 1.15rem;">
+                    + Tambah User
+                </button>
+            </div>
         </div>
 
         <div class="glass-card overflow-x-auto" style="padding: 0;">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th style="width: 60px;">ID</th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Tanggal Daftar</th>
-                        <th>Total Kartu</th>
+                        <th style="width: 55px;">ID</th>
+                        <th style="min-width: 140px;">Username</th>
+                        <th style="min-width: 180px;">Email</th>
+                        <th style="min-width: 130px;">Terdaftar</th>
+                        <th style="min-width: 100px;">Kartu</th>
+                        <th style="min-width: 120px;">Waktu Aktif</th>
+                        <th style="min-width: 130px;">Terakhir Aktif</th>
+                        <th style="min-width: 90px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="users-tbody">
@@ -65,7 +81,35 @@
         </div>
     </main>
 
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/admin.js?v=3"></script>
+    <!-- ══ Add User Modal ════════════════════════════════════════ -->
+    <div id="add-user-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 440px;">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-bold">Tambah Pengguna Baru</h3>
+                <button type="button" data-close-modal="add-user-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">&times;</button>
+            </div>
+            <form id="add-user-form" class="space-y-4">
+                <div>
+                    <label for="new-user-username" class="input-label">Username</label>
+                    <input type="text" id="new-user-username" class="input-field" placeholder="Minimal 3 karakter (huruf, angka, _)" required minlength="3" maxlength="50" pattern="^[a-zA-Z0-9_]+$">
+                </div>
+                <div>
+                    <label for="new-user-email" class="input-label">Email</label>
+                    <input type="email" id="new-user-email" class="input-field" placeholder="contoh@email.com" required>
+                </div>
+                <div>
+                    <label for="new-user-password" class="input-label">Password</label>
+                    <input type="password" id="new-user-password" class="input-field" placeholder="Minimal 6 karakter" required minlength="6" maxlength="128">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" data-close-modal="add-user-modal" class="btn-ghost">Batal</button>
+                    <button type="submit" id="btn-submit-user" class="btn-primary">Tambahkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/api.js?v=5"></script>
+    <script src="/js/admin.js?v=5"></script>
 </body>
 </html>
