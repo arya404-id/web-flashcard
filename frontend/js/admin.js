@@ -79,7 +79,12 @@ function renderUsers(users) {
             <td style="color: var(--text-muted);">#${user.id}</td>
             <td class="font-semibold" style="color: var(--text-primary);">
                 ${escapeHtml(user.username)}
-                ${user.id === 1 ? '<span class="diff-badge diff-new" style="margin-left: 0.45rem; font-size: 0.65rem;">ADMIN</span>' : ''}
+                ${user.id === 1
+                    ? '<span class="diff-badge diff-new" style="margin-left: 0.45rem; font-size: 0.65rem;">ADMIN UTAMA</span>'
+                    : user.is_admin
+                        ? '<span class="diff-badge diff-ready" style="margin-left: 0.45rem; font-size: 0.65rem;">ADMIN</span>'
+                        : ''
+                }
             </td>
             <td style="color: var(--text-secondary);">${escapeHtml(user.email)}</td>
             <td style="color: var(--text-muted); font-size: 0.85rem;">
@@ -97,7 +102,14 @@ function renderUsers(users) {
             <td>
                 ${user.id === 1
                     ? '<span class="text-xs" style="color: var(--text-muted);">-</span>'
-                    : `<button class="btn-danger" onclick="deleteUser(${user.id}, '${escapeAttr(user.username)}')">Hapus</button>`
+                    : `<div style="display: flex; gap: 0.4rem; flex-wrap: nowrap;">
+                        <button class="btn-ghost" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; white-space: nowrap;" onclick="toggleAdminRole(${user.id}, '${escapeAttr(user.username)}', ${user.is_admin ? 'false' : 'true'})">
+                            ${user.is_admin ? 'Cabut Admin' : 'Jadikan Admin'}
+                        </button>
+                        <button class="btn-danger" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="deleteUser(${user.id}, '${escapeAttr(user.username)}')">
+                            Hapus
+                        </button>
+                    </div>`
                 }
             </td>
         </tr>
@@ -132,6 +144,29 @@ async function handleAddUser(e) {
     } finally {
         btn.disabled = false;
         btn.textContent = 'Tambahkan';
+    }
+}
+
+async function toggleAdminRole(userId, username, makeAdmin) {
+    const label = makeAdmin
+        ? `Jadikan "${username}" sebagai Admin?`
+        : `Cabut hak Admin dari "${username}"?`;
+    if (!confirm(label)) return;
+
+    try {
+        const res = await apiFetch(`/users/${userId}/admin`, {
+            method: 'PATCH',
+            body: JSON.stringify({ is_admin: makeAdmin }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            showToast(data.detail || 'Gagal mengubah hak admin', 'error');
+            return;
+        }
+        showToast(data.message || 'Hak admin diperbarui', 'success');
+        await loadUsers();
+    } catch {
+        showToast('Koneksi gagal', 'error');
     }
 }
 

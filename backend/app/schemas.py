@@ -41,11 +41,16 @@ class AdminUserItem(BaseModel):
     email: str
     created_at: datetime
     card_count: int
+    is_admin: bool = False
     active_seconds: int = 0
     last_active_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+
+class ToggleAdminRequest(BaseModel):
+    is_admin: bool
 
 
 class AdminCreateUserRequest(BaseModel):

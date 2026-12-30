@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models import User
 from app.schemas import (
     UserResponse, ProfileUpdateRequest, AdminUserItem,
-    AdminCreateUserRequest, HeartbeatRequest,
+    AdminCreateUserRequest, HeartbeatRequest, ToggleAdminRequest,
 )
 from app.auth import hash_password
 from app.dependencies import get_current_user
@@ -42,6 +42,7 @@ def get_all_users(
             "email": u.email,
             "created_at": u.created_at,
             "card_count": len(u.cards),
+            "is_admin": u.is_admin,
             "active_seconds": u.active_seconds or 0,
             "last_active_at": u.last_active_at,
         })
@@ -84,8 +85,48 @@ def admin_create_user(
         "email": user.email,
         "created_at": user.created_at,
         "card_count": 0,
+        "is_admin": False,
         "active_seconds": 0,
         "last_active_at": None,
+    }
+
+
+@router.patch("/{user_id}/admin")
+def toggle_user_admin(
+    user_id: int,
+    req: ToggleAdminRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Jadikan atau cabut hak admin pada user (Hanya Admin)."""
+    _require_admin(current_user)
+
+    if user_id == 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Hak admin utama tidak dapat diubah",
+        )
+    if user_id == current_user.id and not req.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Anda tidak dapat mencabut hak admin akun sendiri",
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pengguna tidak ditemukan",
+        )
+
+    user.is_admin_role = req.is_admin
+    db.commit()
+    action = "dijadikan admin" if req.is_admin else "dicabut dari admin"
+    return {
+        "id": user.id,
+        "username": user.username,
+        "is_admin": user.is_admin,
+        "message": f"Pengguna '{user.username}' berhasil {action}",
     }
 
 

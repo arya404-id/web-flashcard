@@ -3,7 +3,7 @@ SQLAlchemy ORM models.
 """
 from datetime import datetime, timezone
 from sqlalchemy import (
-    Column, Integer, String, Text, DateTime, ForeignKey
+    Column, Integer, String, Text, DateTime, ForeignKey, Boolean
 )
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -16,13 +16,14 @@ class User(Base):
     username = Column(String(50), unique=True, nullable=False, index=True)
     email = Column(String(120), unique=True, nullable=False, index=True)
     hashed_password = Column(String(255), nullable=False)
+    is_admin_role = Column("is_admin", Boolean, default=False, nullable=False)
     active_seconds = Column(Integer, default=0, nullable=False)
     last_active_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     @property
     def is_admin(self) -> bool:
-        return self.id == 1
+        return self.id == 1 or bool(self.is_admin_role)
 
     cards = relationship("Card", back_populates="owner", cascade="all, delete-orphan")
     review_logs = relationship("ReviewLog", back_populates="user", cascade="all, delete-orphan")
