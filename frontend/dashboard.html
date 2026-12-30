@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Dashboard FlashMaster — Kelola kosa kata, impor CSV, dan mulai sesi latihan.">
     <title>Dashboard — FlashMaster</title>
+    <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'light' ? 'light' : 'dark');</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=3">
     <script>
         tailwind.config = {
             theme: {
@@ -23,20 +24,26 @@
     <!-- ══ Navbar ════════════════════════════════════════════════ -->
     <nav class="navbar">
         <a href="/dashboard.html" class="navbar-brand">
-            <span>🧠</span> FlashMaster
+            <span class="brand-dot"></span> FlashMaster
         </a>
-        <div class="flex items-center gap-2 sm:gap-4">
-            <span class="text-sm hidden sm:inline" style="color: var(--text-muted);">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span class="text-sm hidden sm:inline mr-1" style="color: var(--text-muted);">
                 Halo, <strong id="nav-username" style="color: var(--text-primary);">User</strong>
             </span>
-            <a href="/admin.html" id="btn-admin" class="btn-ghost hidden" style="padding: 0.45rem 0.6rem; font-size: 0.85rem; color: #a5b4fc; display: none;">
-                👑 <span class="hidden sm:inline ml-1">Admin Panel</span>
+            <a href="/admin.html" id="btn-admin" class="btn-ghost hidden" style="padding: 0.45rem 0.8rem; font-size: 0.82rem; display: none;">
+                Admin
             </a>
-            <button id="btn-profile" class="btn-ghost" style="padding: 0.45rem 0.6rem; font-size: 0.85rem;">
-                ⚙️ <span class="hidden sm:inline ml-1">Profil</span>
+            <button id="btn-profile" class="btn-ghost" style="padding: 0.45rem 0.8rem; font-size: 0.82rem;">
+                Profil
             </button>
-            <button id="btn-logout" class="btn-ghost" style="padding: 0.45rem 0.6rem; font-size: 0.85rem;">
-                🚪 <span class="hidden sm:inline ml-1">Logout</span>
+            <button id="btn-logout" class="btn-ghost" style="padding: 0.45rem 0.8rem; font-size: 0.82rem;">
+                Logout
+            </button>
+            <button type="button" class="theme-switch" onclick="toggleTheme()" aria-label="Ganti tema Light/Dark">
+                <span class="theme-switch-thumb">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                </span>
             </button>
         </div>
     </nav>
@@ -51,52 +58,50 @@
                 <div class="stat-label">Total Kartu</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value" id="stat-due" style="background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">0</div>
+                <div class="stat-value stat-value-accent" id="stat-due">0</div>
                 <div class="stat-label">Jatuh Tempo Hari Ini</div>
             </div>
             <div class="stat-card flex items-center justify-center">
-                <a href="/review.html" class="btn-primary text-center w-full" style="font-size: 1.05rem; padding: 1rem;">
-                    🚀 Mulai Latihan
+                <a href="/review.html" class="btn-primary text-center w-full" style="font-size: 1rem; padding: 0.95rem;">
+                    Mulai Belajar &rarr;
                 </a>
             </div>
         </div>
 
         <!-- ── Toolbar ───────────────────────────────────────── -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <h2 class="text-xl font-bold" style="color: var(--text-primary);">📚 Daftar Kosa Kata</h2>
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Filter Kesulitan -->
-                <select id="filter-difficulty" class="filter-select" title="Filter berdasarkan kesulitan">
-                    <option value="">🏷️ Semua</option>
-                    <option value="new">✨ Baru</option>
-                    <option value="ready">✅ Siap Tes</option>
-                    <option value="easy">😊 Mudah</option>
-                    <option value="medium">🤔 Sedang</option>
-                    <option value="hard">😣 Sulit</option>
+            <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Daftar Kosa Kata</h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <select id="filter-difficulty" class="filter-select" title="Filter berdasarkan status">
+                    <option value="">Semua Status</option>
+                    <option value="new">Baru</option>
+                    <option value="ready">Siap Tes</option>
+                    <option value="easy">Mudah</option>
+                    <option value="medium">Sedang</option>
+                    <option value="hard">Sulit</option>
                 </select>
                 <div class="relative">
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        class="input-field" 
-                        placeholder="🔍 Cari kartu..." 
-                        style="padding-left: 1rem; width: 220px; font-size: 0.9rem;"
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="input-field"
+                        placeholder="Cari kartu..."
+                        style="padding: 0.58rem 0.9rem; width: 200px; font-size: 0.88rem;"
                     >
                 </div>
-                <!-- Bulk Delete (muncul saat ada yang dicentang) -->
                 <button id="btn-bulk-delete" class="btn-bulk-delete" style="display: none;">
-                    🗑️ Hapus Terpilih (<span id="bulk-count">0</span>)
+                    Hapus Terpilih (<span id="bulk-count">0</span>)
                 </button>
-                <button id="btn-import-csv" class="btn-ghost" style="font-size: 0.9rem;">
-                    📄 Impor CSV
+                <button id="btn-import-csv" class="btn-ghost" style="font-size: 0.86rem;">
+                    Impor CSV
                 </button>
-                <button id="btn-add-card" class="btn-primary" style="font-size: 0.9rem;">
-                    ➕ Tambah Kartu
+                <button id="btn-add-card" class="btn-primary" style="font-size: 0.86rem; padding: 0.65rem 1.2rem;">
+                    + Tambah Kartu
                 </button>
             </div>
         </div>
 
-        <!-- ── Card Table ────────────────────────────────────── -->
+        <!-- ── Card Table (kolom Box dihapus) ───────────────── -->
         <div class="glass-card overflow-x-auto" style="padding: 0;">
             <table class="data-table">
                 <thead>
@@ -104,12 +109,11 @@
                         <th class="checkbox-col">
                             <input type="checkbox" id="select-all" class="card-checkbox" title="Pilih Semua">
                         </th>
-                        <th style="min-width: 160px;">Depan (Kosa Kata)</th>
-                        <th style="min-width: 180px;">Belakang (Arti)</th>
-                        <th style="min-width: 80px;">Tingkat</th>
-                        <th style="min-width: 100px;">Box</th>
+                        <th style="min-width: 170px;">Depan (Kosa Kata)</th>
+                        <th style="min-width: 200px;">Belakang (Arti)</th>
+                        <th style="min-width: 100px;">Status</th>
                         <th style="min-width: 130px;">Review Berikutnya</th>
-                        <th style="min-width: 140px;">Aksi</th>
+                        <th style="min-width: 130px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="cards-tbody">
@@ -119,8 +123,7 @@
 
             <!-- Empty State -->
             <div id="empty-state" class="empty-state" style="display: none;">
-                <div class="empty-state-icon">📭</div>
-                <p class="text-lg font-medium mb-2" style="color: var(--text-secondary);">Belum ada kartu</p>
+                <p class="text-base font-semibold mb-1.5" style="color: var(--text-secondary);">Belum ada kartu</p>
                 <p class="text-sm" style="color: var(--text-muted);">Klik "Tambah Kartu" atau "Impor CSV" untuk mulai</p>
             </div>
         </div>
@@ -131,7 +134,7 @@
         <div class="modal-content">
             <div class="flex items-center justify-between mb-6">
                 <h3 id="modal-title" class="text-lg font-bold">Tambah Kartu Baru</h3>
-                <button data-close-modal="card-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">×</button>
+                <button data-close-modal="card-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">&times;</button>
             </div>
             <form id="card-form" class="space-y-4">
                 <div>
@@ -154,24 +157,22 @@
     <div id="csv-modal" class="modal-overlay">
         <div class="modal-content">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold">📄 Impor dari CSV</h3>
-                <button data-close-modal="csv-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">×</button>
+                <h3 class="text-lg font-bold">Impor dari CSV</h3>
+                <button data-close-modal="csv-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">&times;</button>
             </div>
             <p class="text-sm mb-4" style="color: var(--text-secondary);">
-                Upload file CSV dengan kolom <code style="background: rgba(99,102,241,0.15); padding: 0.15rem 0.4rem; border-radius: 0.25rem; color: #a5b4fc;">front</code> dan 
-                <code style="background: rgba(99,102,241,0.15); padding: 0.15rem 0.4rem; border-radius: 0.25rem; color: #a5b4fc;">back</code>. 
+                Upload file CSV dengan kolom <code class="code-chip">front</code> dan <code class="code-chip">back</code>.
                 Baris pertama harus header. Maksimal 500 baris.
             </p>
-            <div class="mb-3">
+            <div class="mb-4">
                 <p class="text-xs mb-2" style="color: var(--text-muted);">Contoh format:</p>
-                <pre style="background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; border-radius: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); overflow-x: auto;">front,back
+                <pre class="code-sample">front,back
 Ephemeral,Bersifat sementara
 Ubiquitous,Ada di mana-mana</pre>
             </div>
 
             <div id="csv-drop-zone" class="drop-zone">
-                <div class="drop-zone-icon">📁</div>
-                <p class="font-medium mb-1" style="color: var(--text-secondary);">Drag & drop file CSV di sini</p>
+                <p class="font-semibold mb-1" style="color: var(--text-primary);">Drag &amp; drop file CSV di sini</p>
                 <p class="text-sm" style="color: var(--text-muted);">atau klik untuk memilih file</p>
                 <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
             </div>
@@ -187,14 +188,13 @@ Ubiquitous,Ada di mana-mana</pre>
     <div id="profile-modal" class="modal-overlay">
         <div class="modal-content" style="max-width: 480px;">
             <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold">⚙️ Pengaturan Profil</h3>
-                <button data-close-modal="profile-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">×</button>
+                <h3 class="text-lg font-bold">Pengaturan Profil</h3>
+                <button data-close-modal="profile-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">&times;</button>
             </div>
 
-            <!-- Profile Avatar Section -->
             <div class="flex flex-col items-center mb-6">
                 <div id="profile-avatar" class="profile-avatar">U</div>
-                <p id="profile-joined" class="text-xs mt-2" style="color: var(--text-muted);"></p>
+                <p id="profile-joined" class="text-xs mt-2.5" style="color: var(--text-muted);"></p>
             </div>
 
             <form id="profile-form" class="space-y-4">
@@ -211,7 +211,7 @@ Ubiquitous,Ada di mana-mana</pre>
 
                 <div>
                     <label for="profile-password" class="input-label">Password Baru</label>
-                    <input type="password" id="profile-password" class="input-field" placeholder="Biarkan kosong jika tidak ingin mengubah password" minlength="6" maxlength="128">
+                    <input type="password" id="profile-password" class="input-field" placeholder="Biarkan kosong jika tidak ingin mengubah" minlength="6" maxlength="128">
                 </div>
                 <div>
                     <label for="profile-confirm-password" class="input-label">Konfirmasi Password Baru</label>
@@ -221,14 +221,14 @@ Ubiquitous,Ada di mana-mana</pre>
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" data-close-modal="profile-modal" class="btn-ghost">Batal</button>
                     <button type="submit" id="btn-save-profile" class="btn-primary">
-                        💾 Simpan Perubahan
+                        Simpan Perubahan
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script src="/js/api.js?v=2"></script>
-    <script src="/js/dashboard.js?v=2"></script>
+    <script src="/js/api.js?v=3"></script>
+    <script src="/js/dashboard.js?v=3"></script>
 </body>
 </html>

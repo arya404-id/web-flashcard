@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Sesi latihan FlashMaster — Review kosa kata dengan animasi kartu 3D dan Text-to-Speech.">
-    <title>Review Session — FlashMaster</title>
+    <title>Sesi Belajar — FlashMaster</title>
+    <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'light' ? 'light' : 'dark');</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=3">
     <script>
         tailwind.config = {
             theme: {
@@ -23,15 +24,21 @@
     <!-- ══ Navbar ════════════════════════════════════════════════ -->
     <nav class="navbar">
         <a href="/dashboard.html" class="navbar-brand">
-            <span>🧠</span> FlashMaster
+            <span class="brand-dot"></span> FlashMaster
         </a>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
             <span class="text-sm hidden sm:inline" style="color: var(--text-muted);">
                 <strong id="nav-username" style="color: var(--text-primary);">User</strong>
             </span>
-            <a href="/dashboard.html" class="btn-ghost" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
-                ← Dashboard
+            <a href="/dashboard.html" class="btn-ghost" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;">
+                &larr; Dashboard
             </a>
+            <button type="button" class="theme-switch" onclick="toggleTheme()" aria-label="Ganti tema Light/Dark">
+                <span class="theme-switch-thumb">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                </span>
+            </button>
         </div>
     </nav>
 
@@ -40,79 +47,71 @@
 
         <!-- ══ Mode Selection Screen ════════════════════════════ -->
         <div id="mode-selection" class="mode-selection">
-            <h2>🎯 Pilih Mode Belajar</h2>
+            <h2>Pilih Mode Belajar</h2>
             <p>Tentukan bagaimana kamu ingin belajar hari ini</p>
 
             <div class="mode-cards">
-                <!-- Mode Latihan -->
                 <div class="mode-card mode-card-practice" onclick="selectMode('practice')">
-                    <div class="mode-card-icon">📖</div>
+                    <span class="mode-card-tag">Latihan</span>
                     <div class="mode-card-title">Mode Latihan</div>
                     <div class="mode-card-desc">
-                        Bebas belajar tanpa batas. Kartu berputar terus-menerus. 
-                        <strong style="color: var(--text-secondary);">Tidak mempengaruhi jadwal review.</strong>
+                        Latih kartu Baru &amp; Sulit tanpa batas. Tandai <strong style="color: var(--text-secondary);">Hafal</strong> untuk masuk antrian Mode Tes.
                     </div>
                 </div>
 
-                <!-- Mode Tes -->
                 <div class="mode-card mode-card-test" onclick="selectMode('test')">
-                    <div class="mode-card-icon">📝</div>
+                    <span class="mode-card-tag">Evaluasi</span>
                     <div class="mode-card-title">Mode Tes</div>
                     <div class="mode-card-desc">
-                        Spaced Repetition aktif. Nilai performa kamu dengan Mudah, Sedang, atau Sulit.
-                        <strong style="color: var(--text-secondary);">Jadwal review akan diperbarui.</strong>
+                        Uji daya ingatmu dengan penilaian Mudah, Sedang, atau Sulit. <strong style="color: var(--text-secondary);">Jadwal review diperbarui.</strong>
                     </div>
                 </div>
             </div>
 
-            <!-- Kuota untuk Mode Latihan -->
             <div id="quota-section-practice" class="quota-section" style="display: none;">
                 <div class="quota-input-group">
-                    <label for="quota-input-practice">📊 Jumlah kartu latihan:</label>
+                    <label for="quota-input-practice">Jumlah kartu latihan:</label>
                     <input type="number" id="quota-input-practice" value="20" min="1" max="200">
                 </div>
                 <div class="mt-4">
                     <button class="btn-primary" onclick="startSession()">
-                        📖 Mulai Latihan
+                        Mulai Latihan
                     </button>
                 </div>
             </div>
 
-            <!-- Kuota untuk Mode Tes -->
             <div id="quota-section-test" class="quota-section" style="display: none;">
                 <div class="quota-input-group">
-                    <label for="quota-input-test">📊 Jumlah kartu per sesi:</label>
+                    <label for="quota-input-test">Jumlah kartu per sesi:</label>
                     <input type="number" id="quota-input-test" value="20" min="1" max="200">
                 </div>
                 <div class="mt-4">
                     <button class="btn-primary" onclick="startSession()">
-                        🚀 Mulai Sesi Tes
+                        Mulai Sesi Tes
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- ══ Session Info (hidden until mode selected) ════════ -->
+        <!-- ══ Session Info ══════════════════════════════════════ -->
         <div id="session-info" style="display: none;">
-            <!-- ── Session Info ──────────────────────────────────── -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <h2 class="text-xl font-bold" id="session-title">📖 Sesi Review</h2>
-                <div class="flex gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <h2 class="text-xl font-bold tracking-tight" id="session-title">Sesi Belajar</h2>
+                <div class="flex gap-2">
                     <span class="box-badge box-2" id="info-due-badge">
-                        ⏰ Jatuh tempo: <strong id="info-due">0</strong>
+                        Jatuh tempo: <strong id="info-due">0</strong>
                     </span>
                     <span class="box-badge box-4" id="info-new-badge">
-                        ✨ Baru: <strong id="info-new">0</strong>
+                        Baru: <strong id="info-new">0</strong>
                     </span>
                 </div>
             </div>
 
-            <!-- ── Progress ──────────────────────────────────────── -->
-            <div class="flex items-center gap-3 mb-8">
+            <div class="flex items-center gap-3 mb-7">
                 <div class="progress-bar-track flex-1">
                     <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
                 </div>
-                <span class="text-sm font-medium" style="color: var(--text-muted); min-width: 45px; text-align: right;" id="progress-text">0%</span>
+                <span class="text-xs font-semibold" style="color: var(--text-muted); min-width: 38px; text-align: right;" id="progress-text">0%</span>
             </div>
         </div>
 
@@ -124,95 +123,85 @@
 
         <!-- ── Review Content ────────────────────────────────── -->
         <div id="review-content" style="display: none;">
-
-            <!-- Card counter & box info -->
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-sm font-medium" id="card-counter" style="color: var(--text-muted);">1 / 0</span>
-                <span class="box-badge box-3" id="card-box-info">Box 1</span>
+            <div class="flex items-center justify-between mb-3 max-w-[480px] mx-auto">
+                <span class="text-xs font-semibold" id="card-counter" style="color: var(--text-muted);">1 / 0</span>
+                <span id="card-box-info" style="display: none;"></span>
             </div>
 
-            <!-- ── 3D Flashcard ──────────────────────────────── -->
+            <!-- ── Stacked 3D Flashcard ──────────────────────── -->
             <div class="flashcard-scene" onclick="flipCard()">
+                <div class="card-stack card-stack-2"></div>
+                <div class="card-stack card-stack-1"></div>
                 <div class="flashcard" id="flashcard">
                     <!-- Front Face -->
                     <div class="flashcard-face flashcard-front">
-                        <span class="flashcard-label">KOSA KATA</span>
-                        <button class="btn-speaker" id="btn-speak" onclick="event.stopPropagation(); speakFront();" title="Dengarkan pengucapan">
-                            🔊
+                        <span class="flashcard-label">Kosa Kata</span>
+                        <button class="btn-speaker" id="btn-speak" onclick="event.stopPropagation(); speakFront();" title="Dengarkan pengucapan" aria-label="Dengarkan pengucapan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                         </button>
-                        <div class="flashcard-text" id="card-front-text">—</div>
+                        <div class="flashcard-text" id="card-front-text">&mdash;</div>
                         <span class="flashcard-hint">Klik untuk membalik</span>
                     </div>
                     <!-- Back Face -->
                     <div class="flashcard-face flashcard-back">
-                        <span class="flashcard-label">ARTI</span>
-                        <button class="btn-speaker" id="btn-speak-back" onclick="event.stopPropagation(); speakBack();" title="Dengarkan pengucapan">
-                            🔊
+                        <span class="flashcard-label">Arti</span>
+                        <button class="btn-speaker" id="btn-speak-back" onclick="event.stopPropagation(); speakBack();" title="Dengarkan pengucapan" aria-label="Dengarkan pengucapan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                         </button>
-                        <div class="flashcard-text" id="card-back-text">—</div>
+                        <div class="flashcard-text" id="card-back-text">&mdash;</div>
                         <span class="flashcard-hint" id="back-hint">Pilih tingkat kesulitan di bawah</span>
                     </div>
                 </div>
             </div>
 
-            <!-- ── Flip Hint ─────────────────────────────────── -->
-            <p id="flip-hint" class="text-center text-sm mt-4" style="color: var(--text-muted);">
-                👆 Klik kartu atau tekan <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">Space</kbd> untuk membalik
+            <p id="flip-hint" class="text-center text-sm mt-7" style="color: var(--text-muted);">
+                Klik kartu atau tekan <kbd class="kbd-key">Space</kbd> untuk membalik
             </p>
 
             <!-- ── Rating Buttons (Mode Tes) ─────────────────── -->
-            <div id="rating-buttons" class="flex flex-wrap justify-center gap-2 sm:gap-4 mt-6" style="display: none;">
+            <div id="rating-buttons" class="flex flex-wrap justify-center gap-3 mt-7" style="display: none;">
                 <button class="rating-btn rating-hard" onclick="submitRating('hard')">
                     Sulit
-                    <span class="block text-xs opacity-70 mt-0.5">Besok</span>
+                    <span class="block text-xs opacity-80 mt-0.5 font-medium">Besok</span>
                 </button>
                 <button class="rating-btn rating-medium" onclick="submitRating('medium')">
                     Sedang
-                    <span class="block text-xs opacity-70 mt-0.5">Beberapa hari</span>
+                    <span class="block text-xs opacity-80 mt-0.5 font-medium">Beberapa hari</span>
                 </button>
                 <button class="rating-btn rating-easy" onclick="submitRating('easy')">
                     Mudah
-                    <span class="block text-xs opacity-70 mt-0.5">Nanti saja</span>
+                    <span class="block text-xs opacity-80 mt-0.5 font-medium">Nanti saja</span>
                 </button>
             </div>
 
             <!-- ── Practice Nav Buttons (Mode Latihan) ────────── -->
             <div id="practice-buttons" class="practice-nav" style="display: none;">
-                <button class="btn-practice-nav" style="background: rgba(239, 68, 68, 0.15); color: #fca5a5;" onclick="deleteCurrentCard()" title="Hapus Kartu Permanen">
-                    🗑️
+                <button class="btn-practice-nav btn-practice-delete" onclick="deleteCurrentCard()" title="Hapus Kartu Permanen">
+                    Hapus
                 </button>
-                <button class="btn-practice-nav" style="background: rgba(59, 130, 246, 0.15); color: #93c5fd;" onclick="editCurrentCard()" title="Edit Kartu">
-                    ✏️
-                </button>
-                <button class="btn-practice-nav" style="background: rgba(16, 185, 129, 0.15); color: #6ee7b7;" onclick="removeCardFromSession()" title="Tandai Hafal (Masuk antrian Mode Tes hari ini)">
-                    ✅ Hafal
+                <button class="btn-practice-nav" onclick="editCurrentCard()" title="Edit Kartu">
+                    Edit
                 </button>
                 <button class="btn-practice-nav" onclick="flipCard()">
-                    🔄 Balik
+                    Balik
+                </button>
+                <button class="btn-practice-nav btn-practice-ready" onclick="removeCardFromSession()" title="Tandai Hafal (Masuk antrian Mode Tes hari ini)">
+                    Hafal
                 </button>
                 <button class="btn-practice-nav btn-practice-next" onclick="practiceNext()">
-                    Selanjutnya →
+                    Lanjut &rarr;
                 </button>
             </div>
 
-            <!-- Keyboard shortcuts hint -->
             <div class="text-center mt-6" id="shortcuts-hint">
                 <p class="text-xs" style="color: var(--text-muted);">
-                    Shortcut: 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">1</kbd> Sulit 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">2</kbd> Sedang 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">3</kbd> Mudah 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">S</kbd> Suara
+                    Shortcut: <kbd class="kbd-key">1</kbd> Sulit &middot; <kbd class="kbd-key">2</kbd> Sedang &middot; <kbd class="kbd-key">3</kbd> Mudah &middot; <kbd class="kbd-key">S</kbd> Suara
                 </p>
             </div>
 
-            <!-- Practice mode shortcuts hint -->
             <div class="text-center mt-6" id="practice-shortcuts-hint" style="display: none;">
                 <p class="text-xs" style="color: var(--text-muted);">
-                    Shortcut: 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">Space</kbd> Balik 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">→</kbd> Selanjutnya 
-                    <kbd style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 0.2rem;">S</kbd> Suara
+                    Shortcut: <kbd class="kbd-key">Space</kbd> Balik &middot; <kbd class="kbd-key">&rarr;</kbd> Lanjut &middot; <kbd class="kbd-key">S</kbd> Suara
                 </p>
             </div>
         </div>
@@ -220,25 +209,23 @@
         <!-- ── Review Complete ───────────────────────────────── -->
         <div id="review-complete" class="glass-card" style="display: none;">
             <div class="review-complete">
-                <div class="review-complete-icon">🎉</div>
-                <h3 class="text-2xl font-bold mb-2">Sesi Selesai!</h3>
-                <p class="text-lg mb-1" style="color: var(--text-secondary);" id="complete-message">
+                <h3 class="text-2xl font-extrabold mb-2 tracking-tight">Sesi Selesai</h3>
+                <p class="text-base mb-1" style="color: var(--text-secondary);" id="complete-message">
                     Kamu sudah menyelesaikan semua kartu hari ini.
                 </p>
-                <p class="text-4xl font-extrabold my-4" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                <p class="text-4xl font-extrabold my-5 complete-count-num">
                     <span id="complete-count">0</span> Kartu
                 </p>
-                <div class="flex justify-center gap-4 mt-6">
+                <div class="flex flex-wrap justify-center gap-3 mt-6">
                     <a href="/dashboard.html" class="btn-primary">
-                        ← Kembali ke Dashboard
+                        &larr; Kembali ke Dashboard
                     </a>
                     <button onclick="location.reload()" class="btn-ghost">
-                        🔄 Review Lagi
+                        Mulai Lagi
                     </button>
                 </div>
             </div>
         </div>
-
     </main>
 
     <!-- ══ Edit Card Modal ══════════════════════════════════ -->
@@ -246,7 +233,7 @@
         <div class="modal-content">
             <div class="flex items-center justify-between mb-6">
                 <h3 id="modal-title" class="text-lg font-bold">Edit Kartu</h3>
-                <button data-close-modal="card-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">×</button>
+                <button data-close-modal="card-modal" class="text-2xl leading-none" style="color: var(--text-muted); cursor: pointer; background: none; border: none;">&times;</button>
             </div>
             <form id="card-form" class="space-y-4">
                 <div>
@@ -265,7 +252,7 @@
         </div>
     </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/review.js"></script>
+    <script src="/js/api.js?v=3"></script>
+    <script src="/js/review.js?v=3"></script>
 </body>
 </html>

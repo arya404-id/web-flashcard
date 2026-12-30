@@ -91,19 +91,16 @@ function renderCards(cards) {
             <td>
                 ${getDifficultyBadge(card.difficulty)}
             </td>
-            <td>
-                <span class="box-badge box-${card.box_level}">📦 Box ${card.box_level}</span>
-            </td>
             <td style="color: var(--text-muted); font-size: 0.85rem;">
                 ${formatDate(card.next_review)}
             </td>
             <td>
                 <div style="display: flex; gap: 0.5rem;">
                     <button class="btn-ghost" onclick="openEditModal(${card.id})" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
-                        ✏️ Edit
+                        Edit
                     </button>
                     <button class="btn-danger" onclick="deleteCard(${card.id})" style="padding: 0.35rem 0.75rem;">
-                        🗑️
+                        Hapus
                     </button>
                 </div>
             </td>
@@ -114,12 +111,12 @@ function renderCards(cards) {
 // ── Difficulty Badge Helper ─────────────────────────────────────────
 function getDifficultyBadge(difficulty) {
     const map = {
-        ready:  { label: '✅ Siap Tes', cls: 'diff-ready' },
-        easy:   { label: '😊 Mudah', cls: 'diff-easy' },
-        medium: { label: '🤔 Sedang', cls: 'diff-medium' },
-        hard:   { label: '😣 Sulit', cls: 'diff-hard' },
+        ready:  { label: 'Siap Tes', cls: 'diff-ready' },
+        easy:   { label: 'Mudah', cls: 'diff-easy' },
+        medium: { label: 'Sedang', cls: 'diff-medium' },
+        hard:   { label: 'Sulit', cls: 'diff-hard' },
     };
-    const info = map[difficulty] || { label: '✨ Baru', cls: 'diff-new' };
+    const info = map[difficulty] || { label: 'Baru', cls: 'diff-new' };
     return `<span class="diff-badge ${info.cls}">${info.label}</span>`;
 }
 
@@ -366,7 +363,7 @@ async function handleCSVUpload(file) {
         }
 
         showToast(`${data.imported} kartu berhasil diimpor!`, 'success');
-        document.getElementById('csv-status').textContent = `✅ ${data.imported} kartu diimpor`;
+        document.getElementById('csv-status').textContent = `${data.imported} kartu berhasil diimpor`;
         await Promise.all([loadStats(), loadCards()]);
 
         setTimeout(() => closeModal('csv-modal'), 1500);
@@ -425,9 +422,9 @@ function formatDate(isoString) {
     const now = new Date();
     const diffDays = Math.ceil((date - now) / (1000 * 60 * 60 * 24));
 
-    if (diffDays <= 0) return '📅 Hari ini';
-    if (diffDays === 1) return '📅 Besok';
-    return `📅 ${diffDays} hari lagi`;
+    if (diffDays <= 0) return 'Hari ini';
+    if (diffDays === 1) return 'Besok';
+    return `${diffDays} hari lagi`;
 }
 
 // ── Profile Management ──────────────────────────────────────────────
@@ -522,6 +519,6 @@ async function saveProfile(e) {
         showToast('Koneksi gagal', 'error');
     } finally {
         btn.disabled = false;
-        btn.textContent = '💾 Simpan Perubahan';
+        btn.textContent = 'Simpan Perubahan';
     }
 }

@@ -90,7 +90,7 @@ async function startPracticeMode(quota) {
         // Update info badges (untuk Mode Latihan: Sulit & Baru)
         const dueBadge = document.getElementById('info-due-badge');
         if (dueBadge) {
-            dueBadge.innerHTML = `😣 Sulit: <strong id="info-due">${data.total_hard}</strong>`;
+            dueBadge.innerHTML = `Sulit: <strong id="info-due">${data.total_hard}</strong>`;
         }
         document.getElementById('info-new').textContent = data.total_new;
 
@@ -105,7 +105,7 @@ async function startPracticeMode(quota) {
 
         // Setup UI untuk mode latihan
         sessionInfo.style.display = 'block';
-        document.getElementById('session-title').textContent = '📖 Mode Latihan (Baru & Sulit)';
+        document.getElementById('session-title').textContent = 'Mode Latihan (Baru & Sulit)';
 
         // Tampilkan practice buttons, sembunyikan rating buttons & test shortcuts
         document.getElementById('shortcuts-hint').style.display = 'none';
@@ -145,7 +145,7 @@ async function startTestMode(quota) {
         // Update info badges (Mode Tes: Jatuh tempo & Baru)
         const dueBadge = document.getElementById('info-due-badge');
         if (dueBadge) {
-            dueBadge.innerHTML = `⏰ Jatuh tempo: <strong id="info-due">${data.total_due}</strong>`;
+            dueBadge.innerHTML = `Jatuh tempo: <strong id="info-due">${data.total_due}</strong>`;
         }
         document.getElementById('info-new').textContent = data.total_new;
 
@@ -160,7 +160,7 @@ async function startTestMode(quota) {
 
         // Setup UI untuk mode tes
         sessionInfo.style.display = 'block';
-        document.getElementById('session-title').textContent = '📝 Mode Tes';
+        document.getElementById('session-title').textContent = 'Mode Tes';
 
         // Tampilkan test shortcuts, sembunyikan practice buttons
         document.getElementById('shortcuts-hint').style.display = 'block';
@@ -272,9 +272,9 @@ async function submitRating(rating) {
 
         // Feedback visual berdasarkan rating
         const feedbackMap = {
-            hard: { text: '🔴 Sulit — Akan muncul besok', type: 'error' },
-            medium: { text: '🟡 Sedang — Dijadwalkan ulang', type: 'info' },
-            easy: { text: '🟢 Mudah — Interval diperpanjang', type: 'success' },
+            hard: { text: 'Sulit — Akan muncul besok', type: 'error' },
+            medium: { text: 'Sedang — Dijadwalkan ulang', type: 'info' },
+            easy: { text: 'Mudah — Interval diperpanjang', type: 'success' },
         };
         const feedback = feedbackMap[rating];
         showToast(feedback.text, feedback.type);
@@ -299,7 +299,7 @@ function showComplete() {
     const completeEl = document.getElementById('review-complete');
     completeEl.style.display = 'block';
     document.getElementById('complete-message').textContent =
-        `Sesi selesai! Kamu telah me-review ${totalCards} kartu. 🎉`;
+        `Sesi selesai! Kamu telah me-review ${totalCards} kartu.`;
     document.getElementById('complete-count').textContent = totalCards;
 }
 
@@ -537,7 +537,7 @@ async function removeCardFromSession() {
             const completeEl = document.getElementById('review-complete');
             completeEl.style.display = 'block';
             document.getElementById('complete-message').textContent =
-                'Semua kartu Baru & Sulit sudah ditandai Siap Tes! Lanjut ke Mode Tes yuk. 🎉';
+                'Semua kartu Baru & Sulit sudah ditandai Siap Tes. Lanjut ke Mode Tes sekarang.';
             document.getElementById('complete-count').textContent = markedReadyCount;
         } else {
             if (currentIndex >= totalCards) {

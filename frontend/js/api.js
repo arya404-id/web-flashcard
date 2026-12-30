@@ -5,6 +5,29 @@
 
 const API_BASE = '/api';
 
+// ── Theme Switcher (Espresso Dark ↔ Latte Cream Light) ──────────────
+function getSavedTheme() {
+    const saved = localStorage.getItem('theme');
+    return saved === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    document.querySelectorAll('.theme-switch').forEach((btn) => {
+        btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        btn.setAttribute('title', theme === 'light' ? 'Ganti ke Mode Gelap (Espresso)' : 'Ganti ke Mode Terang (Latte)');
+    });
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || getSavedTheme();
+    applyTheme(current === 'light' ? 'dark' : 'light');
+}
+
+// Terapkan tema segera saat script dimuat
+applyTheme(getSavedTheme());
+
 /**
  * Wrapper untuk fetch() yang otomatis menambahkan Authorization header.
  * @param {string} endpoint - path relatif (misal "/cards")

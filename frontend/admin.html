@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel — FlashMaster</title>
+    <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'light' ? 'light' : 'dark');</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=3">
     <script>
         tailwind.config = {
             theme: {
@@ -22,14 +23,20 @@
     <!-- ══ Navbar ════════════════════════════════════════════════ -->
     <nav class="navbar">
         <a href="/dashboard.html" class="navbar-brand">
-            <span>👑</span> Admin Panel
+            <span class="brand-dot"></span> Admin Panel
         </a>
-        <div class="flex items-center gap-4">
-            <a href="/dashboard.html" class="btn-ghost" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
-                ⬅️ Kembali ke Dashboard
+        <div class="flex items-center gap-3">
+            <a href="/dashboard.html" class="btn-ghost" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;">
+                &larr; Dashboard
             </a>
-            <button id="btn-logout" class="btn-ghost" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
-                🚪 Logout
+            <button id="btn-logout" class="btn-ghost" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;">
+                Logout
+            </button>
+            <button type="button" class="theme-switch" onclick="toggleTheme()" aria-label="Ganti tema Light/Dark">
+                <span class="theme-switch-thumb">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                </span>
             </button>
         </div>
     </nav>
@@ -37,14 +44,14 @@
     <!-- ══ Main Content ═════════════════════════════════════════ -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 page-enter">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <h2 class="text-xl font-bold" style="color: var(--text-primary);">👥 Daftar Pengguna</h2>
+            <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Daftar Pengguna</h2>
         </div>
 
         <div class="glass-card overflow-x-auto" style="padding: 0;">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th style="width: 50px;">ID</th>
+                        <th style="width: 60px;">ID</th>
                         <th>Username</th>
                         <th>Email</th>
                         <th>Tanggal Daftar</th>
@@ -58,7 +65,7 @@
         </div>
     </main>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/admin.js"></script>
+    <script src="/js/api.js?v=3"></script>
+    <script src="/js/admin.js?v=3"></script>
 </body>
 </html>
