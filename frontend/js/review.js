@@ -14,6 +14,7 @@ let totalCards = 0;
 let reviewMode = null; // 'practice' | 'test'
 let markedReadyCount = 0;
 let isMarkingReady = false;
+let isSubmittingRating = false;
 
 async function initReview() {
     const usernameEl = document.getElementById('nav-username');
@@ -247,12 +248,19 @@ function practiceNext() {
 
 // ── Test: Submit Rating (API CALL to update SRS) ────────────────────
 async function submitRating(rating) {
+    if (isSubmittingRating) return;
     const card = reviewCards[currentIndex];
     if (!card) return;
 
-    // Disable buttons sementara
+    const flashcard = document.getElementById('flashcard');
+    if (!flashcard || !flashcard.classList.contains('is-flipped')) return;
+
+    isSubmittingRating = true;
+
+    // Disable & sembunyikan buttons segera agar tidak bisa di-spam
     const buttons = document.querySelectorAll('.rating-btn');
     buttons.forEach(b => b.disabled = true);
+    document.getElementById('rating-buttons').style.display = 'none';
 
     try {
         // WAJIB: panggil API untuk memperbarui tingkat kesulitan & jadwal
@@ -267,6 +275,7 @@ async function submitRating(rating) {
         if (!res.ok) {
             const data = await res.json();
             showToast(data.detail || 'Gagal menyimpan jawaban', 'error');
+            document.getElementById('rating-buttons').style.display = 'flex';
             return;
         }
 
@@ -288,8 +297,10 @@ async function submitRating(rating) {
         }
     } catch (err) {
         showToast('Koneksi gagal', 'error');
+        document.getElementById('rating-buttons').style.display = 'flex';
     } finally {
         buttons.forEach(b => b.disabled = false);
+        isSubmittingRating = false;
     }
 }
 
@@ -364,8 +375,21 @@ function speakBack() {
 
 // ── Keyboard Shortcuts ──────────────────────────────────────────────
 document.addEventListener('keydown', (e) => {
+    // Abaikan shortcut saat user sedang mengetik di input/textarea atau modal terbuka
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    const modalOpen = document.querySelector('.modal-overlay.active');
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable) || modalOpen) {
+        return;
+    }
+
+    // Abaikan spam key-hold
+    if (e.repeat) return;
+
     const content = document.getElementById('review-content');
     if (!content || content.style.display === 'none') return;
+
+    const flashcard = document.getElementById('flashcard');
+    const isFlipped = flashcard && flashcard.classList.contains('is-flipped');
 
     switch (e.key) {
         case ' ':       // Space → flip card
@@ -373,16 +397,16 @@ document.addEventListener('keydown', (e) => {
             e.preventDefault();
             flipCard();
             break;
-        case '1':       // 1 → Hard (hanya mode tes)
-            if (reviewMode === 'test' && document.getElementById('rating-buttons').style.display !== 'none')
+        case '1':       // 1 → Hard (hanya mode tes & kartu sudah dibalik)
+            if (reviewMode === 'test' && isFlipped && !isSubmittingRating && document.getElementById('rating-buttons').style.display !== 'none')
                 submitRating('hard');
             break;
-        case '2':       // 2 → Medium (hanya mode tes)
-            if (reviewMode === 'test' && document.getElementById('rating-buttons').style.display !== 'none')
+        case '2':       // 2 → Medium (hanya mode tes & kartu sudah dibalik)
+            if (reviewMode === 'test' && isFlipped && !isSubmittingRating && document.getElementById('rating-buttons').style.display !== 'none')
                 submitRating('medium');
             break;
-        case '3':       // 3 → Easy (hanya mode tes)
-            if (reviewMode === 'test' && document.getElementById('rating-buttons').style.display !== 'none')
+        case '3':       // 3 → Easy (hanya mode tes & kartu sudah dibalik)
+            if (reviewMode === 'test' && isFlipped && !isSubmittingRating && document.getElementById('rating-buttons').style.display !== 'none')
                 submitRating('easy');
             break;
         case 'ArrowRight': // → Next (hanya mode latihan)
@@ -390,8 +414,8 @@ document.addEventListener('keydown', (e) => {
                 practiceNext();
             break;
         case 's':       // S → Speak
-            const flashcard = document.getElementById('flashcard');
-            if (flashcard && flashcard.classList.contains('is-flipped')) {
+        case 'S':
+            if (isFlipped) {
                 speakBack();
             } else {
                 speakFront();
@@ -420,7 +444,7 @@ document.querySelectorAll('[data-close-modal]').forEach(btn => {
 async function editCurrentCard() {
     const card = reviewCards[currentIndex];
     if (!card) return;
-    
+
     document.getElementById('card-front').value = card.front;
     document.getElementById('card-back').value = card.back;
     openModal('card-modal');
@@ -481,7 +505,7 @@ async function deleteCurrentCard() {
             // Remove from array
             reviewCards.splice(currentIndex, 1);
             totalCards--;
-            
+
             if (totalCards === 0) {
                 showComplete();
             } else {
@@ -505,49 +529,69 @@ async function removeCardFromSession() {
     if (!card) return;
 
     isMarkingReady = true;
+    const removedCard = card;
+    const removedIndex = currentIndex;
     const scene = document.querySelector('.flashcard-scene');
 
+    // Optimistic UI: jalankan request ke server di background tanpa bikin layar delay
+    const requestPromise = apiFetch('/review/practice/ready', {
+        method: 'POST',
+        body: JSON.stringify({ card_id: removedCard.id }),
+    });
+
+    // Animasi keluar singkat (200ms) langsung jalan saat diklik
+    if (scene) {
+        scene.classList.add('is-ready-exit');
+        await new Promise(resolve => setTimeout(resolve, 200));
+        scene.classList.remove('is-ready-exit');
+    }
+
+    markedReadyCount++;
+    reviewCards.splice(removedIndex, 1);
+    totalCards--;
+
+    if (totalCards === 0) {
+        document.getElementById('review-content').style.display = 'none';
+        const completeEl = document.getElementById('review-complete');
+        completeEl.style.display = 'block';
+        document.getElementById('complete-message').textContent =
+            'Semua kartu Baru & Sulit sudah ditandai Siap Tes. Lanjut ke Mode Tes sekarang.';
+        document.getElementById('complete-count').textContent = markedReadyCount;
+    } else {
+        if (currentIndex >= totalCards) {
+            currentIndex = 0;
+        }
+        showCard();
+    }
+
+    isMarkingReady = false;
+
+    // Verifikasi hasil API di background (kembalikan kartu hanya jika gagal)
     try {
-        const res = await apiFetch('/review/practice/ready', {
-            method: 'POST',
-            body: JSON.stringify({ card_id: card.id }),
-        });
-
+        const res = await requestPromise;
         if (!res.ok) {
-            const data = await res.json();
-            showToast(data.detail || 'Gagal menandai kartu siap tes', 'error');
-            return;
-        }
-
-        markedReadyCount++;
-
-        // Animasi kartu geser ke kanan dengan glow hijau
-        if (scene) {
-            scene.classList.add('is-ready-exit');
-            await new Promise(resolve => setTimeout(resolve, 330));
-            scene.classList.remove('is-ready-exit');
-        }
-
-        // Keluarkan dari sesi putaran latihan saat ini
-        reviewCards.splice(currentIndex, 1);
-        totalCards--;
-
-        if (totalCards === 0) {
-            document.getElementById('review-content').style.display = 'none';
-            const completeEl = document.getElementById('review-complete');
-            completeEl.style.display = 'block';
-            document.getElementById('complete-message').textContent =
-                'Semua kartu Baru & Sulit sudah ditandai Siap Tes. Lanjut ke Mode Tes sekarang.';
-            document.getElementById('complete-count').textContent = markedReadyCount;
-        } else {
-            if (currentIndex >= totalCards) {
-                currentIndex = 0;
+            const data = await res.json().catch(() => ({}));
+            showToast(data.detail || 'Gagal menyimpan status Siap Tes', 'error');
+            reviewCards.splice(Math.min(removedIndex, reviewCards.length), 0, removedCard);
+            totalCards++;
+            markedReadyCount = Math.max(0, markedReadyCount - 1);
+            if (document.getElementById('review-complete').style.display === 'block') {
+                document.getElementById('review-complete').style.display = 'none';
+                document.getElementById('review-content').style.display = 'block';
+                currentIndex = Math.min(removedIndex, totalCards - 1);
             }
             showCard();
         }
     } catch (err) {
-        showToast('Koneksi gagal', 'error');
-    } finally {
-        isMarkingReady = false;
+        showToast('Koneksi gagal saat menyimpan status', 'error');
+        reviewCards.splice(Math.min(removedIndex, reviewCards.length), 0, removedCard);
+        totalCards++;
+        markedReadyCount = Math.max(0, markedReadyCount - 1);
+        if (document.getElementById('review-complete').style.display === 'block') {
+            document.getElementById('review-complete').style.display = 'none';
+            document.getElementById('review-content').style.display = 'block';
+            currentIndex = Math.min(removedIndex, totalCards - 1);
+        }
+        showCard();
     }
 }

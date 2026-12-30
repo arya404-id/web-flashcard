@@ -75,7 +75,7 @@
     --code-bg: rgba(0, 0, 0, 0.35);
     --overlay-bg: rgba(10, 7, 5, 0.68);
     --ambient-glow: radial-gradient(ellipse at 20% 0%, rgba(200, 138, 85, 0.1) 0%, transparent 52%),
-                    radial-gradient(ellipse at 85% 95%, rgba(140, 88, 52, 0.08) 0%, transparent 50%);
+        radial-gradient(ellipse at 85% 95%, rgba(140, 88, 52, 0.08) 0%, transparent 50%);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ddcbbc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -148,7 +148,7 @@
     --code-bg: #f0e4d5;
     --overlay-bg: rgba(38, 25, 18, 0.45);
     --ambient-glow: radial-gradient(ellipse at 20% 0%, rgba(168, 120, 82, 0.09) 0%, transparent 55%),
-                    radial-gradient(ellipse at 85% 95%, rgba(122, 78, 50, 0.06) 0%, transparent 50%);
+        radial-gradient(ellipse at 85% 95%, rgba(122, 78, 50, 0.06) 0%, transparent 50%);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a4031' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -261,10 +261,21 @@ body {
     height: 13px;
 }
 
-.icon-sun { display: none; }
-.icon-moon { display: block; }
-[data-theme="light"] .icon-sun { display: block; }
-[data-theme="light"] .icon-moon { display: none; }
+.icon-sun {
+    display: none;
+}
+
+.icon-moon {
+    display: block;
+}
+
+[data-theme="light"] .icon-sun {
+    display: block;
+}
+
+[data-theme="light"] .icon-moon {
+    display: none;
+}
 
 /* ── 3D Flashcard with Tactile Deck Stack ────────────────────────── */
 .flashcard-scene {
@@ -415,8 +426,15 @@ body {
 }
 
 @keyframes pulse-speaker {
-    0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
-    50% { box-shadow: 0 0 0 8px rgba(200, 138, 85, 0); }
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(200, 138, 85, 0);
+    }
 }
 
 /* ── Tactile Buttons ─────────────────────────────────────────────── */
@@ -651,7 +669,7 @@ body {
 
 /* ── Ready Exit Animation (Mode Latihan) ─────────────────────────── */
 .flashcard-scene.is-ready-exit {
-    animation: cardReadyExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: cardReadyExit 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     pointer-events: none;
 }
 
@@ -665,6 +683,7 @@ body {
         opacity: 1;
         transform: translateX(0) rotate(0deg) scale(1);
     }
+
     100% {
         opacity: 0;
         transform: translateX(120px) rotate(6deg) scale(0.95);
@@ -890,8 +909,13 @@ body {
     background: var(--surface-alt);
 }
 
-.data-table th:first-child { border-top-left-radius: 1.1rem; }
-.data-table th:last-child { border-top-right-radius: 1.1rem; }
+.data-table th:first-child {
+    border-top-left-radius: 1.1rem;
+}
+
+.data-table th:last-child {
+    border-top-right-radius: 1.1rem;
+}
 
 .data-table td {
     padding: 0.9rem 1rem;
@@ -944,14 +968,46 @@ body {
     letter-spacing: 0.02em;
 }
 
-.box-2 { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
-.box-4 { background: var(--accent-soft); color: var(--accent-primary); border: 1px solid var(--border-strong); }
+.box-2 {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+}
 
-.diff-new     { background: var(--accent-soft); color: var(--accent-primary); border: 1px solid var(--border-strong); }
-.diff-ready   { background: var(--info-bg); color: var(--info-text); }
-.diff-easy    { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
-.diff-medium  { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
-.diff-hard    { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+.box-4 {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-strong);
+}
+
+.diff-new {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-strong);
+}
+
+.diff-ready {
+    background: var(--info-bg);
+    color: var(--info-text);
+}
+
+.diff-easy {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+}
+
+.diff-medium {
+    background: var(--warning-bg);
+    color: var(--warning);
+    border: 1px solid var(--warning-border);
+}
+
+.diff-hard {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+}
 
 /* ── Filter Dropdown ─────────────────────────────────────────────── */
 .filter-select {
@@ -1012,13 +1068,25 @@ body {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(16px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* ── Toast Notifications ─────────────────────────────────────────── */
@@ -1043,13 +1111,34 @@ body {
     max-width: 340px;
 }
 
-.toast-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
-.toast-error   { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
-.toast-info    { background: var(--surface); border-color: var(--accent-primary); color: var(--text-primary); }
+.toast-success {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success);
+}
+
+.toast-error {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+}
+
+.toast-info {
+    background: var(--surface);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
 
 @keyframes slideInRight {
-    from { opacity: 0; transform: translateX(80px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateX(80px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 /* ── CSV Drop Zone ───────────────────────────────────────────────── */
@@ -1149,13 +1238,25 @@ body {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* ── Scrollbar ───────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 99px;
+}
 
 /* ── Page Transition ─────────────────────────────────────────────── */
 .page-enter {
@@ -1163,8 +1264,15 @@ body {
 }
 
 @keyframes pageEnter {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ── Responsive ──────────────────────────────────────────────────── */
